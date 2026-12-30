@@ -1,4 +1,4 @@
-
+```python
 from flask import Flask, render_template, request, jsonify
 import datetime
 import wikipedia
@@ -9,7 +9,10 @@ from database import create_table, save_message, get_history, clear_history
 from urllib.parse import quote
 
 app = Flask(__name__)
+
+# Create database table
 create_table()
+
 # Safe calculator operations
 operators = {
     ast.Add: operator.add,
@@ -40,6 +43,7 @@ def calculate(expression):
             if isinstance(node, ast.UnaryOp):
                 if isinstance(node.op, ast.USub):
                     return -evaluate(node.operand)
+
                 if isinstance(node.op, ast.UAdd):
                     return evaluate(node.operand)
 
@@ -93,101 +97,3 @@ def get_reply(message):
                     query = message[len(prefix):].strip()
                     break
 
-            # Correct Python programming language page
-            if query.lower() in [
-                "python",
-                "python language",
-                "python programming",
-                "python programming language"
-            ]:
-                query = "Python (programming language)"
-
-            return wikipedia.summary(
-                query,
-                sentences=3,
-                auto_suggest=False
-            )
-
-        except wikipedia.exceptions.DisambiguationError:
-            return "This topic has multiple meanings. Please add more details."
-
-        except wikipedia.exceptions.PageError:
-            return "Sorry, I could not find this topic on Wikipedia."
-
-        except Exception:
-            return "Sorry, I could not fetch information right now."
-
-    return (
-        "I can help with greetings, time, date, calculations, "
-        "Google search and Wikipedia questions."
-    )
-
-
-@app.route("/")
-def home():
-    return render_template("index.html")
-
-
-@app.route("/chat", methods=["POST"])
-def chat():
-    data = request.get_json()
-    message = data.get("message", "").strip()
-
-    if not message:
-        return jsonify({
-            "reply": "Please enter a message.",
-            "speak": False
-        })
-
-    reply = get_reply(message)
-
-    # Save conversation in SQLite database
-    save_message(message, reply)
-
-    return jsonify({
-        "reply": reply,
-        "speak": True
-    })
-    data = request.get_json()
-    message = data.get("message", "").strip()
-
-    if not message:
-        return jsonify({
-            "reply": "Please enter a message.",
-            "speak": False
-        })
-
-    reply = get_reply(message)
-
-    return jsonify({
-        "reply": reply,
-        "speak": True
-    })
-
-@app.route("/history", methods=["GET"])
-def history():
-    records = get_history()
-
-    chat_history = []
-
-    for record in records:
-        chat_history.append({
-            "id": record[0],
-            "user_message": record[1],
-            "assistant_reply": record[2],
-            "created_at": record[3]
-        })
-
-    return jsonify(chat_history)
-
-
-@app.route("/clear-history", methods=["DELETE"])
-def delete_history():
-    clear_history()
-
-    return jsonify({
-        "message": "Chat history cleared successfully!"
-    })
-
-if __name__ == "__main__":
-    app.run(debug=True)
