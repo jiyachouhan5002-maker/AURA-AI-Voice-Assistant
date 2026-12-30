@@ -104,6 +104,3 @@ GitHub: [@jiyachouhan5002-maker](https://github.com/jiyachouhan5002-maker)
 ## License
 
 This project is created for educational and portfolio purposes.
-## Dashboard Preview
-
-![AURA AI Dashboard](aura-dashboard.png)

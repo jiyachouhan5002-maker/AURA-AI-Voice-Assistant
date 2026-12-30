@@ -1,0 +1,15 @@
+
+Date & Time: 29-12-2026 11:52:06 PM
+You: clear history
+Assistant: Conversation history has been cleared.
+----------------------------------------
+
+Date & Time: 29-12-2026 11:52:18 PM
+You: show history
+Assistant: Here is your conversation history.
+----------------------------------------
+
+Date & Time: 29-12-2026 11:52:20 PM
+You: Exit
+Assistant: Goodbye! Have a nice day.
+----------------------------------------
