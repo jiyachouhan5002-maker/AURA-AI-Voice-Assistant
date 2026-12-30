@@ -17,9 +17,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     // Display messages
     function addMessage(message, sender) {
-
         const messageDiv = document.createElement("div");
-
         messageDiv.classList.add("message", sender);
         messageDiv.textContent = message;
 
@@ -33,7 +31,6 @@ document.addEventListener("DOMContentLoaded", function () {
         if (historyMode) return;
 
         const message = userInput.value.trim();
-
         if (!message) return;
 
         addMessage(message, "user");
@@ -57,14 +54,29 @@ document.addEventListener("DOMContentLoaded", function () {
 
             const data = await response.json();
 
+            // Open Google search in user's browser
+            if (data.reply.startsWith("SEARCH_GOOGLE:")) {
+
+                const searchUrl = data.reply.replace(
+                    "SEARCH_GOOGLE:",
+                    ""
+                );
+
+                addMessage("Opening Google search...", "assistant");
+
+                window.open(searchUrl, "_blank", "noopener");
+
+                sendBtn.disabled = false;
+                userInput.focus();
+                return;
+            }
+
             addMessage(data.reply, "assistant");
 
             if (data.speak) {
-
                 window.speechSynthesis.cancel();
 
                 const speech = new SpeechSynthesisUtterance(data.reply);
-
                 speech.lang = "en-IN";
 
                 window.speechSynthesis.speak(speech);
@@ -89,7 +101,6 @@ document.addEventListener("DOMContentLoaded", function () {
 
     // Enter key
     userInput.addEventListener("keydown", function (event) {
-
         if (event.key === "Enter") {
             sendMessage();
         }
@@ -105,11 +116,9 @@ document.addEventListener("DOMContentLoaded", function () {
         if (SpeechRecognition) {
 
             const recognition = new SpeechRecognition();
-
             recognition.lang = "en-IN";
 
             micBtn.addEventListener("click", function () {
-
                 try {
                     recognition.start();
                     micBtn.textContent = "Listening...";
@@ -119,12 +128,8 @@ document.addEventListener("DOMContentLoaded", function () {
             });
 
             recognition.onresult = function (event) {
-
-                userInput.value =
-                    event.results[0][0].transcript;
-
+                userInput.value = event.results[0][0].transcript;
                 micBtn.textContent = "🎤";
-
                 sendMessage();
             };
 
@@ -133,7 +138,6 @@ document.addEventListener("DOMContentLoaded", function () {
             };
 
             recognition.onerror = function () {
-
                 micBtn.textContent = "🎤";
 
                 addMessage(
@@ -143,7 +147,6 @@ document.addEventListener("DOMContentLoaded", function () {
             };
 
         } else {
-
             micBtn.disabled = true;
             micBtn.title = "Speech recognition is not supported";
         }
@@ -167,18 +170,13 @@ document.addEventListener("DOMContentLoaded", function () {
             chatBox.innerHTML = "";
 
             if (history.length === 0) {
-
                 addMessage(
                     "No previous conversations found.",
                     "assistant"
                 );
-
             } else {
-
                 history.forEach(function (record) {
-
                     addMessage(record.user_message, "user");
-
                     addMessage(record.assistant_reply, "assistant");
                 });
             }
@@ -209,7 +207,6 @@ document.addEventListener("DOMContentLoaded", function () {
     chatBtn.addEventListener("click", function () {
 
         historyMode = false;
-
         chatBox.innerHTML = "";
 
         addMessage(
@@ -251,7 +248,6 @@ document.addEventListener("DOMContentLoaded", function () {
             const data = await response.json();
 
             chatBox.innerHTML = "";
-
             addMessage(data.message, "assistant");
 
         } catch (error) {

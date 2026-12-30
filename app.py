@@ -2,10 +2,10 @@
 from flask import Flask, render_template, request, jsonify
 import datetime
 import wikipedia
-import webbrowser
 import ast
 import operator
 from urllib.parse import quote
+from zoneinfo import ZoneInfo
 
 from database import (
     create_table,
@@ -17,7 +17,7 @@ from database import (
 app = Flask(__name__)
 create_table()
 
-# Safe calculator
+# Safe calculator operators
 OPERATORS = {
     ast.Add: operator.add,
     ast.Sub: operator.sub,
@@ -27,6 +27,7 @@ OPERATORS = {
 }
 
 
+# Calculator function
 def calculate(expression):
     try:
         tree = ast.parse(expression, mode="eval")
@@ -41,6 +42,7 @@ def calculate(expression):
 
             if isinstance(node, ast.BinOp):
                 operation = type(node.op)
+
                 if operation in OPERATORS:
                     return OPERATORS[operation](
                         evaluate(node.left),
@@ -50,6 +52,7 @@ def calculate(expression):
             if isinstance(node, ast.UnaryOp):
                 if isinstance(node.op, ast.USub):
                     return -evaluate(node.operand)
+
                 if isinstance(node.op, ast.UAdd):
                     return evaluate(node.operand)
 
@@ -61,7 +64,7 @@ def calculate(expression):
         return "Sorry, I could not calculate that."
 
 
-# Wikipedia search
+# Wikipedia search function
 def get_wikipedia_answer(query):
     try:
         wikipedia.set_lang("en")
@@ -76,6 +79,7 @@ def get_wikipedia_answer(query):
             search_query = "Python programming language"
 
         results = wikipedia.search(search_query, results=8)
+
         print("WIKIPEDIA SEARCH RESULTS:", results)
 
         if not results:
@@ -87,7 +91,11 @@ def get_wikipedia_answer(query):
                     continue
 
             try:
-                page = wikipedia.page(title, auto_suggest=False)
+                page = wikipedia.page(
+                    title,
+                    auto_suggest=False
+                )
+
                 return wikipedia.summary(
                     page.title,
                     sentences=4,
@@ -107,35 +115,49 @@ def get_wikipedia_answer(query):
         return None
 
 
-# Main assistant
+# Main assistant function
 def get_reply(message):
     command = message.lower().strip()
 
+    # Greetings
     if command in ["hello", "hi", "hey"]:
         return "Hello! I am AURA AI. How can I help you?"
 
+    # Indian time
     if "time" in command:
-        current_time = datetime.datetime.now().strftime("%I:%M %p")
-        return "The current time is " + current_time
+        current_time = datetime.datetime.now(
+            ZoneInfo("Asia/Kolkata")
+        ).strftime("%I:%M %p")
 
+        return "The current time in India is " + current_time
+
+    # Indian date
     if "date" in command:
-        current_date = datetime.datetime.now().strftime("%d %B %Y")
-        return "Today's date is " + current_date
+        current_date = datetime.datetime.now(
+            ZoneInfo("Asia/Kolkata")
+        ).strftime("%d %B %Y")
 
+        return "Today's date in India is " + current_date
+
+    # Calculator
     if command.startswith("calculate "):
         expression = message[len("calculate "):].strip()
         return calculate(expression)
 
+    # Google search
     if command.startswith("search "):
         query = message[len("search "):].strip()
 
         if not query:
             return "Please enter something to search."
 
-        search_url = "https://www.google.com/search?q=" + quote(query)
-        webbrowser.open(search_url)
-        return "I opened a Google search for " + query
+        search_url = (
+            "https://www.google.com/search?q=" + quote(query)
+        )
 
+        return "SEARCH_GOOGLE:" + search_url
+
+    # Wikipedia question prefixes
     prefixes = [
         "what is ",
         "what are ",
@@ -169,22 +191,24 @@ def get_reply(message):
             "Try typing 'search " + query + "' to search Google."
         )
 
+    # Default response
     return (
         "I am AURA AI. I can help with greetings, time, date, "
         "calculations, Google search and Wikipedia questions."
     )
 
 
-# Home route
+# Home page
 @app.route("/")
 def home():
     return render_template("index.html")
 
 
-# Chat route
+# Chat API
 @app.route("/chat", methods=["POST"])
 def chat():
     data = request.get_json(silent=True) or {}
+
     message = data.get("message", "")
 
     if not isinstance(message, str) or not message.strip():
@@ -204,7 +228,7 @@ def chat():
     })
 
 
-# History route
+# Chat history
 @app.route("/history", methods=["GET"])
 def history():
     records = get_history()
@@ -222,7 +246,7 @@ def history():
     return jsonify(chat_history)
 
 
-# Clear history route
+# Clear chat history
 @app.route("/clear-history", methods=["DELETE"])
 def delete_history():
     clear_history()
