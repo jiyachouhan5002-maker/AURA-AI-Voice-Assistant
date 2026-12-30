@@ -1,0 +1,165 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>AURA AI | Intelligent Voice Assistant</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <div class="dashboard">
+
+        <!-- LEFT SIDEBAR -->
+        <aside class="sidebar">
+
+            <div class="brand">
+                <div class="brand-icon">A</div>
+
+                <div>
+                    <h2>AURA AI</h2>
+                    <span>INTELLIGENT ASSISTANT</span>
+                </div>
+            </div>
+
+            <div class="sidebar-section">
+                <p class="section-label">WORKSPACE</p>
+
+                <button id="chat-btn" class="sidebar-button">
+                    <span>✦</span>
+                    Back to Chat
+                </button>
+
+                <button id="history-btn" class="sidebar-button">
+                    <span>◷</span>
+                    Chat History
+                </button>
+            </div>
+
+            <div class="sidebar-bottom">
+
+                <div class="assistant-status">
+                    <span class="status-dot"></span>
+
+                    <div>
+                        <strong>AURA is ready</strong>
+                        <p>Voice assistant active</p>
+                    </div>
+                </div>
+
+                <button id="clear-history-btn"
+                        class="clear-button">
+                    Clear All History
+                </button>
+
+            </div>
+
+        </aside>
+
+
+        <!-- MAIN CONTENT -->
+        <main class="main-content">
+
+            <!-- TOP BAR -->
+            <header class="topbar">
+
+                <div>
+                    <p class="top-label">YOUR PERSONAL AI SPACE</p>
+                    <h1>AI Workspace</h1>
+                </div>
+
+                <div class="online-status">
+                    <span class="status-dot"></span>
+                    Online
+                </div>
+
+            </header>
+
+
+            <!-- CHAT AREA -->
+            <section class="chat-container">
+
+                <div class="welcome-section">
+
+                    <div class="aura-orb">
+                        <span>✦</span>
+                    </div>
+
+                    <p class="welcome-tag">WELCOME TO AURA</p>
+
+                    <h2>Your ideas, <span>intelligently</span><br>
+                        connected.</h2>
+
+                    <p class="welcome-description">
+                        Ask questions, explore ideas, calculate,
+                        search information or simply talk to AURA.
+                    </p>
+
+                </div>
+
+
+                <!-- CHAT MESSAGES -->
+                <div id="chat-box" class="chat-box">
+
+                    <div class="message assistant">
+                        Hello! I am AURA AI. How can I help you today?
+                    </div>
+
+                </div>
+
+
+                <!-- INPUT AREA -->
+                <div class="input-wrapper" id="input-area">
+
+                    <div class="input-area">
+
+                        <input
+                            type="text"
+                            id="user-input"
+                            placeholder="Message AURA AI..."
+                            autocomplete="off"
+                        >
+
+                        <button id="mic-btn"
+                                class="mic-button"
+                                title="Speak to AURA">
+                            🎤
+                        </button>
+
+                        <button id="send-btn"
+                                class="send-button">
+                            Send ↗
+                        </button>
+
+                    </div>
+
+                    <p class="input-hint">
+                        AURA AI can make mistakes. Verify important information.
+                    </p>
+
+                </div>
+
+            </section>
+
+
+            <!-- FOOTER -->
+            <footer>
+                <span>AURA AI</span>
+                <span>Powered by Python · Flask · SQLite</span>
+            </footer>
+
+        </main>
+
+    </div>
+
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+
+</body>
+</html>
